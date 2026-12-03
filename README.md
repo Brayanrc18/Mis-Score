@@ -1,0 +1,28 @@
+# Fútbol Accesible
+
+Complemento para el lector de pantalla NVDA que permite seguir partidos de fútbol. Versión preliminar.
+
+## Funciones
+
+- Ligas, equipos y partidos favoritos.
+- Avisos de goles, goles anulados, tarjetas rojas, inicio, descanso y final, también con la ventana cerrada.
+- Sonidos personalizables (archivos WAV).
+- Estadísticas y clasificación en tablas accesibles.
+
+## Instalación
+
+Descarga el archivo `.nvda-addon` desde la sección Releases y ábrelo con NVDA en ejecución. Las instrucciones de uso están en la ayuda del complemento.
+
+## Límites
+
+Los datos provienen de direcciones públicas de ESPN que no son oficiales ni están garantizadas. Este proyecto no está afiliado a ESPN ni a NV Access.
+
+## Desarrollo
+
+- Pruebas: `python3 tests/probar.py`
+- Empaquetado: `python3 construir.py`
+- Publicar: actualizar la versión en `addon/manifest.ini` y subir una etiqueta `vX.Y.Z` con el mismo número.
+
+## Autor y licencia
+
+Copyright (C) 2026 Brayan Rueda. Distribuido bajo la Licencia Pública General de GNU, versión 2. Ver el archivo `LICENSE`.

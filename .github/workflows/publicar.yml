@@ -1,0 +1,24 @@
+# Al subir una etiqueta como v0.2.1 se prueba, se empaqueta y se publica la versión.
+name: Publicar versión
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar
+        run: python3 tests/probar.py
+      - name: Comprobar que la etiqueta coincide con la versión
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" addon/manifest.ini
+      - name: Empaquetar
+        run: python3 construir.py
+      - name: Crear la publicación
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.nvda-addon > SHA256.txt
+          gh release create "$GITHUB_REF_NAME" *.nvda-addon SHA256.txt --title "Fútbol Accesible $GITHUB_REF_NAME" --generate-notes
