@@ -12,7 +12,7 @@ from gui.settingsDialogs import NVDASettingsDialog
 from logHandler import log
 from scriptHandler import script
 
-from . import datos, logica, sonidos
+from . import datos, logica, sonidos, voz
 from .interfaz import PanelAjustes, DialogoPartidos
 
 SECCION = "futbolAccesible"
@@ -26,6 +26,10 @@ config.conf.spec[SECCION] = {
 	"ligas": "string_list(default=list())",
 	"equipos": "string_list(default=list())",
 	"partidos": "string_list(default=list())",
+	"voz": "string(default='')",
+	"vozVolumen": "integer(default=100, min=0, max=100)",
+	"vozVelocidad": "integer(default=0, min=-10, max=10)",
+	"vozTono": "integer(default=0, min=-10, max=10)",
 	**{"sonido_" + t[0]: "string(default='')" for t in sonidos.TIPOS},
 }
 
@@ -103,7 +107,7 @@ class Vigilante(threading.Thread):
 def anunciar(tipo, mensaje):
 	if config.conf[SECCION]["sonidos"]:
 		sonidos.reproducir(tipo)
-	ui.message(mensaje)
+	voz.decir(mensaje)
 
 
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
@@ -128,6 +132,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def terminate(self):
 		if self._vigilante:
 			self._vigilante.detener()
+		voz.callar()
 		if PanelAjustes in NVDASettingsDialog.categoryClasses:
 			NVDASettingsDialog.categoryClasses.remove(PanelAjustes)
 		if self._elementoMenu:
@@ -187,9 +192,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 		threading.Thread(target=trabajo, daemon=True).start()
 
+	@script(description="Calla la voz independiente de los avisos de fútbol")
+	def script_callar(self, gesture):
+		voz.callar()
+
 	@script(description="Activa o desactiva los avisos de partidos", gesture="kb:NVDA+alt+shift+f")
 	def script_alternarAvisos(self, gesture):
 		activo = not config.conf[SECCION]["avisos"]
 		config.conf[SECCION]["avisos"] = activo
 		self._alGuardar()
+		if not activo:
+			voz.callar()
 		ui.message("Avisos de fútbol activados" if activo else "Avisos de fútbol desactivados")

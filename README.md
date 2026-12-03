@@ -7,6 +7,7 @@ Complemento para el lector de pantalla NVDA que permite seguir partidos de fútb
 - Ligas, equipos y partidos favoritos.
 - Avisos de goles, goles anulados, tarjetas rojas, inicio, descanso y final, también con la ventana cerrada.
 - Sonidos personalizables (archivos WAV).
+- Voz independiente opcional para los avisos (voces de Windows).
 - Estadísticas y clasificación en tablas accesibles.
 
 ## Instalación

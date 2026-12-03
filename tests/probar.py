@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "addon" / "globa
 
 class Falso(mock.MagicMock):
 	pass
-for n in "nvwave config globalPluginHandler globalVars gui gui.guiHelper gui.nvdaControls gui.settingsDialogs logHandler scriptHandler tones ui wx".split():
+for n in "braille nvwave config globalPluginHandler globalVars gui gui.guiHelper gui.nvdaControls gui.settingsDialogs logHandler scriptHandler tones ui wx".split():
 	sys.modules[n] = Falso()
 sys.modules["globalPluginHandler"].GlobalPlugin = object
 sys.modules["gui.settingsDialogs"].SettingsPanel = object
@@ -105,4 +105,24 @@ sonidos.reproducir("gol", "-")
 assert not sonidos.tones.beep.called
 sonidos.reproducir("gol", "gol__borrado.wav")
 sonidos.tones.beep.assert_called_once_with(880, 200)
+# Voz independiente.
+from futbolAccesible import voz
+motor, categoria, token = mock.MagicMock(), mock.MagicMock(), mock.MagicMock()
+token.Id = "v1"
+token.GetDescription.return_value = "Sabina"
+categoria.EnumerateTokens.return_value.Count = 1
+categoria.EnumerateTokens.return_value.Item.return_value = token
+voz._crear = lambda n: motor if n == "SAPI.SpVoice" else categoria
+assert voz.listarVoces()[0] == ("v1", "Sabina")
+aj = {"voz": "v1", "vozVolumen": 80, "vozVelocidad": 2, "vozTono": -3}
+voz.ui.message.reset_mock()
+voz.decir("A <B> & C", aj)
+assert motor.Speak.call_args[0] == ('<pitch absmiddle="-3">A &lt;B&gt; &amp; C</pitch>', 9)
+assert motor.Volume == 80 and motor.Rate == 2 and not voz.ui.message.called
+voz.decir("sin voz propia", dict(aj, voz=""))
+voz.decir("voz desinstalada", dict(aj, voz="no existe"))
+motor.Speak.side_effect = OSError
+voz.decir("motor roto", aj)
+assert [c[0][0] for c in voz.ui.message.call_args_list] == ["sin voz propia", "voz desinstalada", "motor roto"]
+voz.callar()
 print("TODAS LAS PRUEBAS PASARON")

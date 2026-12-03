@@ -11,7 +11,7 @@ from gui import guiHelper, nvdaControls
 from gui.settingsDialogs import SettingsPanel
 from logHandler import log
 
-from . import datos, logica, sonidos
+from . import datos, logica, sonidos, voz
 
 SECCION = "futbolAccesible"
 
@@ -53,7 +53,7 @@ class PanelAjustes(SettingsPanel):
 			self.casillas[clave] = casilla
 		self.sonidosElegidos = {t[0]: ajustes["sonido_" + t[0]] for t in sonidos.TIPOS}
 		self.tipoSonido = ayuda.addLabeledControl(
-			"Personalizar el sonido del a&viso:", wx.Choice, choices=[t[1] for t in sonidos.TIPOS])
+			"Personalizar el sonido del avis&o:", wx.Choice, choices=[t[1] for t in sonidos.TIPOS])
 		self.tipoSonido.SetSelection(0)
 		self.sonidoActual = ayuda.addLabeledControl(
 			"Sonido asignado:", wx.TextCtrl, style=wx.TE_READONLY)
@@ -68,6 +68,24 @@ class PanelAjustes(SettingsPanel):
 		ayuda.addItem(botones)
 		self.tipoSonido.Bind(wx.EVT_CHOICE, lambda e: self.mostrarSonido())
 		self.mostrarSonido()
+		self.voces = [("", "Voz de NVDA (predeterminada)")] + voz.listarVoces()
+		if ajustes["voz"] and ajustes["voz"] not in [v[0] for v in self.voces]:
+			self.voces.append((ajustes["voz"], "Voz guardada, no disponible ahora"))
+		self.voz = ayuda.addLabeledControl(
+			"Voz de los a&visos:", wx.Choice, choices=[nombre for _, nombre in self.voces])
+		self.voz.SetSelection([v[0] for v in self.voces].index(ajustes["voz"]))
+		self.ajustesVoz = {}
+		for clave, etiqueta, minimo, maximo in (
+			("vozVolumen", "Volumen de la voz de Windows:", 0, 100),
+			("vozVelocidad", "Velocidad de la voz de Windows:", -10, 10),
+			("vozTono", "Tono de la voz de Windows:", -10, 10),
+		):
+			self.ajustesVoz[clave] = ayuda.addLabeledControl(
+				etiqueta, nvdaControls.SelectOnFocusSpinCtrl, min=minimo, max=maximo, initial=ajustes[clave])
+		self.probarVoz = ayuda.addItem(wx.Button(self, label="Probar vo&z"))
+		self.probarVoz.Bind(wx.EVT_BUTTON, self.alProbarVoz)
+		self.voz.Bind(wx.EVT_CHOICE, lambda e: self.activarAjustesVoz())
+		self.activarAjustesVoz()
 		self.intervalo = ayuda.addLabeledControl(
 			"Segundos &entre consultas en vivo:", nvdaControls.SelectOnFocusSpinCtrl,
 			min=20, max=300, initial=ajustes["intervalo"])
@@ -94,6 +112,21 @@ class PanelAjustes(SettingsPanel):
 		self.equipos.Bind(wx.EVT_CHECKLISTBOX, self.alMarcarEquipo)
 		self.quitar.Bind(wx.EVT_BUTTON, self.alQuitar)
 		self.refrescarResumen()
+
+	def valoresVoz(self):
+		valores = {clave: control.GetValue() for clave, control in self.ajustesVoz.items()}
+		valores["voz"] = self.voces[self.voz.GetSelection()][0]
+		return valores
+
+	def activarAjustesVoz(self):
+		# Volumen, velocidad y tono solo se aplican a las voces de Windows.
+		propia = bool(self.voces[self.voz.GetSelection()][0])
+		for control in self.ajustesVoz.values():
+			control.Enable(propia)
+
+	def alProbarVoz(self, evento):
+		voz.callar()
+		voz.decir("¡Gol! Prueba de la voz de los avisos.", self.valoresVoz())
 
 	def tipoElegido(self):
 		return sonidos.TIPOS[self.tipoSonido.GetSelection()][0]
@@ -181,6 +214,8 @@ class PanelAjustes(SettingsPanel):
 		for clave, casilla in self.casillas.items():
 			ajustes[clave] = casilla.GetValue()
 		ajustes["intervalo"] = self.intervalo.GetValue()
+		for clave, valor in self.valoresVoz().items():
+			ajustes[clave] = valor
 		for tipo, valor in self.sonidosElegidos.items():
 			# Una ruta completa es un archivo recién elegido que aún hay que copiar.
 			if os.path.isabs(valor):
