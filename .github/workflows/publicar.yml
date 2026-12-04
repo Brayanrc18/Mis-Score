@@ -1,6 +1,8 @@
-# Al subir una etiqueta como v0.2.1 se prueba, se empaqueta y se publica la versión.
+# Prueba, empaqueta y publica la versión indicada en addon/manifest.ini.
+# Se inicia a mano (botón Run workflow en la pestaña Actions) o al subir una etiqueta como v0.4.0.
 name: Publicar versión
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 permissions:
@@ -12,8 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probar
         run: python3 tests/probar.py
-      - name: Comprobar que la etiqueta coincide con la versión
-        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" addon/manifest.ini
+      - name: Determinar la versión
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' addon/manifest.ini)
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "La etiqueta no coincide con la versión del manifiesto"; exit 1
+          fi
+          echo "ETIQUETA=v$version" >> "$GITHUB_ENV"
       - name: Empaquetar
         run: python3 construir.py
       - name: Crear la publicación
@@ -21,4 +28,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum *.nvda-addon > SHA256.txt
-          gh release create "$GITHUB_REF_NAME" *.nvda-addon SHA256.txt --title "Gol Radar $GITHUB_REF_NAME" --generate-notes
+          gh release create "$ETIQUETA" *.nvda-addon SHA256.txt --target "$GITHUB_SHA" --title "Gol Radar $ETIQUETA" --generate-notes

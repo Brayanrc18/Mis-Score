@@ -24,7 +24,7 @@ Los datos provienen de direcciones públicas de ESPN que no son oficiales ni est
 
 - Pruebas: `python3 tests/probar.py`
 - Empaquetado: `python3 construir.py`
-- Publicar: actualizar la versión en `addon/manifest.ini` y subir una etiqueta `vX.Y.Z` con el mismo número.
+- Publicar: actualizar la versión en `addon/manifest.ini` y, en la pestaña Actions, ejecutar «Publicar versión» sobre la rama main.
 
 ## Autor y licencia
 
