@@ -14,8 +14,8 @@ sys.modules["gui.settingsDialogs"].SettingsPanel = object
 sys.modules["wx"].Dialog = object
 sys.modules["scriptHandler"].script = lambda **k: (lambda f: f)
 
-import futbolAccesible as fa
-from futbolAccesible import datos, logica
+import golRadar as fa
+from golRadar import datos, logica
 
 def evento(gl, gv, estado="in", codigo="STATUS_FIRST_HALF", detalles=()):
 	lado = lambda h, i, n, g: {"homeAway": h, "score": str(g), "team": {"id": i, "displayName": n},
@@ -88,7 +88,7 @@ with mock.patch.object(datos, "partidosDeLiga", side_effect=[[b], [c]]):
 assert [x[0] for x in anuncios] == ["inicio", "gol"], anuncios
 
 # Sonidos propios.
-from futbolAccesible import sonidos
+from golRadar import sonidos
 carpeta = tempfile.mkdtemp()
 sonidos.globalVars.appArgs.configPath = carpeta
 origen = os.path.join(carpeta, "mi gol.wav")
@@ -106,7 +106,7 @@ assert not sonidos.tones.beep.called
 sonidos.reproducir("gol", "gol__borrado.wav")
 sonidos.tones.beep.assert_called_once_with(880, 200)
 # Voz independiente.
-from futbolAccesible import voz
+from golRadar import voz
 motor, categoria, token = mock.MagicMock(), mock.MagicMock(), mock.MagicMock()
 token.Id = "v1"
 token.GetDescription.return_value = "Sabina"
@@ -125,4 +125,21 @@ motor.Speak.side_effect = OSError
 voz.decir("motor roto", aj)
 assert [c[0][0] for c in voz.ui.message.call_args_list] == ["sin voz propia", "voz desinstalada", "motor roto"]
 voz.callar()
+# Recuperación de ajustes de la versión con el nombre anterior.
+from golRadar import migracion
+viejo = {"ligas": ["col.1"], "voz": "v1"}
+class Conf(dict):
+	pass
+cfg = Conf({"futbolAccesible": viejo, "golRadar": {}})
+cfg.spec, cfg.profiles = {}, [{"futbolAccesible": viejo}]
+os.makedirs(os.path.join(carpeta, "futbolAccesibleSonidos"))
+migracion.globalVars.appArgs.configPath = carpeta
+migracion.shutil.rmtree(os.path.join(carpeta, "golRadarSonidos"), ignore_errors=True)
+with mock.patch.object(migracion.config, "conf", cfg):
+	migracion.migrar({"ligas": "", "voz": ""})
+	assert cfg["golRadar"] == viejo and os.path.isdir(os.path.join(carpeta, "golRadarSonidos"))
+	cfg.profiles[0]["golRadar"] = {}
+	cfg["golRadar"] = {"ligas": []}
+	migracion.migrar({"ligas": "", "voz": ""})
+	assert cfg["golRadar"] == {"ligas": []}
 print("TODAS LAS PRUEBAS PASARON")

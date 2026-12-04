@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fútbol Accesible: complemento global de NVDA."""
+"""Gol Radar: complemento global de NVDA."""
 import threading
 
 import config
@@ -12,11 +12,11 @@ from gui.settingsDialogs import NVDASettingsDialog
 from logHandler import log
 from scriptHandler import script
 
-from . import datos, logica, sonidos, voz
+from . import datos, logica, migracion, sonidos, voz
 from .interfaz import PanelAjustes, DialogoPartidos
 
-SECCION = "futbolAccesible"
-config.conf.spec[SECCION] = {
+SECCION = "golRadar"
+ESPECIFICACION = {
 	"avisos": "boolean(default=True)",
 	"goles": "boolean(default=True)",
 	"rojas": "boolean(default=True)",
@@ -32,15 +32,16 @@ config.conf.spec[SECCION] = {
 	"vozTono": "integer(default=0, min=-10, max=10)",
 	**{"sonido_" + t[0]: "string(default='')" for t in sonidos.TIPOS},
 }
+config.conf.spec[SECCION] = ESPECIFICACION
 
-CATEGORIA = "Fútbol Accesible"
+CATEGORIA = "Gol Radar"
 
 
 class Vigilante(threading.Thread):
 	"""Consulta las ligas favoritas en segundo plano y anuncia los cambios."""
 
 	def __init__(self):
-		super().__init__(daemon=True, name="FutbolAccesible")
+		super().__init__(daemon=True, name="GolRadar")
 		self._detener = threading.Event()
 		self._despertar = threading.Event()
 		self._fotos = {}
@@ -58,7 +59,7 @@ class Vigilante(threading.Thread):
 			try:
 				espera = self.revisar()
 			except Exception:
-				log.error("Fútbol Accesible: error al revisar partidos", exc_info=True)
+				log.error("Gol Radar: error al revisar partidos", exc_info=True)
 			self._despertar.wait(espera)
 			self._despertar.clear()
 
@@ -100,7 +101,7 @@ class Vigilante(threading.Thread):
 			for fecha in faltan:
 				encontrados.update({p["id"]: p for p in datos.partidosDeLiga(liga, fecha)})
 		except Exception:
-			log.debugWarning("Fútbol Accesible: sin datos de %s" % liga, exc_info=True)
+			log.debugWarning("Gol Radar: sin datos de %s" % liga, exc_info=True)
 		return list(encontrados.values())
 
 
@@ -121,10 +122,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		# En pantallas seguras (inicio de sesión) no se accede a internet.
 		if globalVars.appArgs.secure:
 			return
+		migracion.migrar(ESPECIFICACION)
 		PanelAjustes.alGuardar = self._alGuardar
 		NVDASettingsDialog.categoryClasses.append(PanelAjustes)
 		menu = gui.mainFrame.sysTrayIcon.toolsMenu
-		self._elementoMenu = menu.Append(wx.ID_ANY, "Fútbol Accesible...")
+		self._elementoMenu = menu.Append(wx.ID_ANY, "Gol Radar...")
 		gui.mainFrame.sysTrayIcon.Bind(wx.EVT_MENU, self._abrir, self._elementoMenu)
 		self._vigilante = Vigilante()
 		self._vigilante.start()
@@ -139,7 +141,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			try:
 				gui.mainFrame.sysTrayIcon.toolsMenu.Remove(self._elementoMenu)
 			except Exception:
-				log.debugWarning("Fútbol Accesible: no se quitó el menú", exc_info=True)
+				log.debugWarning("Gol Radar: no se quitó el menú", exc_info=True)
 		if self._dialogo:
 			self._dialogo.Destroy()
 		super().terminate()
@@ -161,7 +163,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def _olvidar(self):
 		self._dialogo = None
 
-	@script(description="Abre la ventana de partidos de Fútbol Accesible", gesture="kb:NVDA+alt+f")
+	@script(description="Abre la ventana de partidos de Gol Radar", gesture="kb:NVDA+alt+f")
 	def script_abrir(self, gesture):
 		if not globalVars.appArgs.secure:
 			wx.CallAfter(self._abrir)
@@ -172,7 +174,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			return
 		ligas, equipos, sueltos, consultar = logica.seguimiento(config.conf[SECCION])
 		if not consultar:
-			ui.message("Aún no tienes favoritos. Márcalos en las opciones de NVDA, categoría Fútbol Accesible.")
+			ui.message("Aún no tienes favoritos. Márcalos en las opciones de NVDA, categoría Gol Radar.")
 			return
 		ui.message("Consultando marcadores")
 
@@ -184,7 +186,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 						if p["estado"] == "in" and logica.esFavorito(p, ligas, equipos, sueltos)]
 				except Exception:
 					fallos += 1
-					log.debugWarning("Fútbol Accesible: sin datos de %s" % liga, exc_info=True)
+					log.debugWarning("Gol Radar: sin datos de %s" % liga, exc_info=True)
 			texto = ". ".join(lineas) or "No hay partidos favoritos en juego"
 			if fallos:
 				texto += ". No se pudieron consultar %d competiciones" % fallos

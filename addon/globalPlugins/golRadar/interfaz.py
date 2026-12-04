@@ -13,7 +13,7 @@ from logHandler import log
 
 from . import datos, logica, sonidos, voz
 
-SECCION = "futbolAccesible"
+SECCION = "golRadar"
 
 
 def enSegundoPlano(ventana, funcion, alTerminar):
@@ -26,7 +26,7 @@ def enSegundoPlano(ventana, funcion, alTerminar):
 		try:
 			resultado, error = funcion(), None
 		except Exception as e:
-			log.debugWarning("Fútbol Accesible: fallo de descarga", exc_info=True)
+			log.debugWarning("Gol Radar: fallo de descarga", exc_info=True)
 			resultado, error = None, e
 		wx.CallAfter(entregar, resultado, error)
 
@@ -34,7 +34,7 @@ def enSegundoPlano(ventana, funcion, alTerminar):
 
 
 class PanelAjustes(SettingsPanel):
-	title = "Fútbol Accesible"
+	title = "Gol Radar"
 	alGuardar = None
 
 	def makeSettings(self, sizer):
@@ -222,7 +222,7 @@ class PanelAjustes(SettingsPanel):
 				try:
 					valor = sonidos.importar(tipo, valor)
 				except OSError:
-					log.error("Fútbol Accesible: no se pudo copiar el sonido", exc_info=True)
+					log.error("Gol Radar: no se pudo copiar el sonido", exc_info=True)
 					ui.message("No se pudo copiar uno de los sonidos. Se conserva el anterior.")
 					continue
 				self.sonidosElegidos[tipo] = valor
@@ -235,7 +235,7 @@ class PanelAjustes(SettingsPanel):
 
 class DialogoPartidos(wx.Dialog):
 	def __init__(self, padre, alCerrar, alCambiar):
-		super().__init__(padre, title="Fútbol Accesible", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+		super().__init__(padre, title="Gol Radar", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
 		self.alCerrar = alCerrar
 		self.alCambiar = alCambiar
 		self.partidos = []
@@ -302,7 +302,7 @@ class DialogoPartidos(wx.Dialog):
 					todos += datos.partidosDeLiga(liga, fecha)
 				except Exception:
 					fallos += 1
-					log.debugWarning("Fútbol Accesible: sin datos de %s" % liga, exc_info=True)
+					log.debugWarning("Gol Radar: sin datos de %s" % liga, exc_info=True)
 			if fallos == len(ligas):
 				raise IOError("Sin respuesta del proveedor de datos")
 			if codigo == "*":

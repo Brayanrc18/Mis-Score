@@ -21,4 +21,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum *.nvda-addon > SHA256.txt
-          gh release create "$GITHUB_REF_NAME" *.nvda-addon SHA256.txt --title "Fútbol Accesible $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" *.nvda-addon SHA256.txt --title "Gol Radar $GITHUB_REF_NAME" --generate-notes

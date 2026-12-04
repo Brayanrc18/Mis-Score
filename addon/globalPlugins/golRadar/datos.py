@@ -5,7 +5,7 @@ import datetime
 from urllib.request import Request, urlopen
 
 HOSTS = ("https://site.api.espn.com", "https://site.web.api.espn.com")
-AGENTE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) FutbolAccesible/0.1"
+AGENTE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) GolRadar/0.1"
 
 LIGAS = (
 	("col.1", "Colombia, Primera A"),

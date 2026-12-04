@@ -7,7 +7,7 @@ import config
 import ui
 from logHandler import log
 
-SECCION = "futbolAccesible"
+SECCION = "golRadar"
 ASINCRONO = 1
 BORRAR_COLA = 2
 ES_XML = 8
@@ -37,7 +37,7 @@ def _tokens():
 				token = lista.Item(i)
 				yield token.Id, token.GetDescription() + sufijo, token
 		except Exception:
-			log.debugWarning("Fútbol Accesible: no se leyeron las voces de %s" % ruta, exc_info=True)
+			log.debugWarning("Gol Radar: no se leyeron las voces de %s" % ruta, exc_info=True)
 
 
 def listarVoces():
@@ -67,7 +67,7 @@ def decir(texto, ajustes=None):
 		try:
 			_hablarWindows(texto, ajustes["voz"], ajustes["vozVolumen"], ajustes["vozVelocidad"], ajustes["vozTono"])
 		except Exception:
-			log.error("Fútbol Accesible: falló la voz de Windows", exc_info=True)
+			log.error("Gol Radar: falló la voz de Windows", exc_info=True)
 		else:
 			# La línea braille sigue recibiendo el aviso.
 			braille.handler.message(texto)
@@ -80,4 +80,4 @@ def callar():
 		try:
 			_motor.Speak("", ASINCRONO | BORRAR_COLA)
 		except Exception:
-			log.debugWarning("Fútbol Accesible: no se pudo detener la voz", exc_info=True)
+			log.debugWarning("Gol Radar: no se pudo detener la voz", exc_info=True)

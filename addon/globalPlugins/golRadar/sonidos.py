@@ -10,7 +10,7 @@ import nvwave
 import tones
 from logHandler import log
 
-SECCION = "futbolAccesible"
+SECCION = "golRadar"
 SILENCIO = "-"
 # (clave, nombre, frecuencia y duración del tono predeterminado)
 TIPOS = (
@@ -26,7 +26,7 @@ TONOS = {clave: tono for clave, _, tono in TIPOS}
 
 def carpeta():
 	# Fuera de la carpeta del complemento para que las actualizaciones no borren los sonidos.
-	return os.path.join(globalVars.appArgs.configPath, "futbolAccesibleSonidos")
+	return os.path.join(globalVars.appArgs.configPath, "golRadarSonidos")
 
 
 def ruta(valor):
@@ -74,6 +74,6 @@ def reproducir(tipo, valor=None):
 				nvwave.playWaveFile(archivo)
 				return
 			except Exception:
-				log.error("Fútbol Accesible: no se pudo reproducir %s" % archivo, exc_info=True)
+				log.error("Gol Radar: no se pudo reproducir %s" % archivo, exc_info=True)
 	# Sin archivo propio, o si falla, suena el tono de siempre.
 	tones.beep(*TONOS[tipo])

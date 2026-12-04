@@ -1,4 +1,4 @@
-# Fútbol Accesible
+# Gol Radar
 
 Complemento para el lector de pantalla NVDA que permite seguir partidos de fútbol. Versión preliminar.
 
@@ -11,6 +11,8 @@ Complemento para el lector de pantalla NVDA que permite seguir partidos de fútb
 - Estadísticas y clasificación en tablas accesibles.
 
 ## Instalación
+
+[Descargar la versión más reciente](https://github.com/Brayanrc18/Mis-Score/releases/latest). Si usabas la versión de prueba llamada Fútbol Accesible, desinstálala para no recibir avisos repetidos.
 
 Descarga el archivo `.nvda-addon` desde la sección Releases y ábrelo con NVDA en ejecución. Las instrucciones de uso están en la ayuda del complemento.
 
